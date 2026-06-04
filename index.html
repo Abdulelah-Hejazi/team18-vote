@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Scheduling Vote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f2;--surface:#fff;--border:#e2e0d8;--border-strong:#c8c5bb;
+  --text:#1a1917;--muted:#706e66;--faint:#b0ada4;
+  --green:#3a7d44;--green-bg:#edf6ee;--green-border:#a8d4ae;
+  --amber:#b45309;--amber-bg:#fef3e2;--amber-border:#f5c87a;
+  --red:#c0392b;--red-bg:#fdf0ee;--red-border:#f0b0aa;
+  --blue:#2563a8;--blue-bg:#eff5fd;--blue-border:#9fc3ee;
+  --r:10px;--rs:6px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:2.5rem 1rem 5rem}
+.page{max-width:580px;margin:0 auto}
+.tag{display:inline-block;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--text);color:#fff;padding:4px 10px;border-radius:4px;margin-bottom:1rem}
+h1{font-size:26px;font-weight:600;line-height:1.2;margin-bottom:.4rem}
+.header-sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:2rem}
+.name-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:.4rem;display:flex;align-items:center;gap:10px}
+.name-block label{font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.name-block input{flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:var(--text);background:transparent}
+.name-block input::placeholder{color:var(--faint);font-weight:400}
+.err{font-size:12px;color:var(--red);margin-bottom:1rem;display:none}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:1.75rem 0 .75rem}
+.sec-label{font-family:'DM Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.pill{font-size:12px;color:var(--muted);background:var(--border);padding:3px 10px;border-radius:20px}
+.legend{display:flex;gap:1rem;margin-bottom:.85rem}
+.leg{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%}
+.dy{background:var(--green)}.di{background:var(--amber)}.dn{background:var(--red)}
+.dcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.9rem 1.1rem;margin-bottom:.45rem;display:flex;align-items:center;gap:10px;transition:border-color .15s}
+.dcard:hover{border-color:var(--border-strong)}
+.dinfo{flex:1}
+.dname{font-size:15px;font-weight:600}
+.vbtns{display:flex;gap:5px}
+.vb{width:32px;height:32px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .15s;user-select:none}
+.vb:hover{border-color:var(--border-strong);color:var(--text)}
+.vb.yes.on{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+.vb.iif.on{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+.vb.no.on{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.div{height:1px;background:var(--border);margin:1.75rem 0}
+.pick-hint{font-size:13px;color:var(--muted);margin-bottom:.85rem}
+.week-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:1.5rem}
+.week-chip{padding:9px 12px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);font-size:13px;cursor:pointer;color:var(--text);transition:all .15s;user-select:none;line-height:1.3}
+.week-chip:hover{border-color:var(--border-strong)}
+.week-chip.on{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue)}
+.week-chip .wday{font-weight:600;font-size:12px;color:var(--muted);display:block;margin-bottom:1px}
+.week-chip.on .wday{color:var(--blue)}
+.pick-q{font-size:15px;font-weight:600;margin-bottom:3px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:1.5rem}
+.chip{padding:7px 15px;border-radius:30px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:500;cursor:pointer;color:var(--text);transition:all .15s;user-select:none}
+.chip:hover{border-color:var(--border-strong)}
+.chip.on{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue)}
+.sub-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn-sub{padding:10px 26px;background:var(--text);color:#fff;border:none;border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.btn-sub:hover{opacity:.82}
+.btn-res{padding:10px 18px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;display:none;transition:all .15s}
+.btn-res:hover{border-color:var(--border-strong);color:var(--text)}
+.toast{font-size:13px;color:var(--green);font-weight:500;display:none}
+.rpanel{display:none;margin-top:1.75rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.4rem}
+.rpanel.show{display:block}
+.rtitle{font-family:'DM Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:1.2rem}
+.rgroup{margin-bottom:1.4rem}
+.rglabel{font-size:13px;font-weight:600;margin-bottom:.6rem}
+.rrow{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.rlabel{font-size:12px;color:var(--muted);min-width:80px}
+.bwrap{flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.bar{height:100%;border-radius:3px;transition:width .5s ease}
+.bg{background:var(--green)}.bb{background:var(--blue)}
+.rcnt{font-size:11px;font-family:'DM Mono',monospace;color:var(--faint);min-width:52px;text-align:right}
+.vtags{margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:5px}
+.vtag{font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:3px 9px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">Scheduling vote</div>
+  <h1>Team meeting dates</h1>
+  <p class="header-sub">Pick your availability — takes under a minute.</p>
+
+  <div class="name-block">
+    <label for="nm">Your name</label>
+    <input type="text" id="nm" placeholder="e.g. Sara" autocomplete="off">
+  </div>
+  <div class="err" id="nerr">Please enter your name first.</div>
+
+  <div class="sec-head">
+    <span class="sec-label">Mid-project review with partner</span>
+    <span class="pill">30 min</span>
+  </div>
+  <div class="legend">
+    <span class="leg"><span class="dot dy"></span>Works for me</span>
+    <span class="leg"><span class="dot di"></span>If needed</span>
+    <span class="leg"><span class="dot dn"></span>Can't make it</span>
+  </div>
+  <div id="midCards"></div>
+
+  <div class="div"></div>
+
+  <div class="sec-head">
+    <span class="sec-label">Weekly meeting</span>
+    <span class="pill">Tues &amp; Wed</span>
+  </div>
+  <p class="pick-hint">Select all the dates that work for you.</p>
+  <div class="week-grid" id="weeklyGrid"></div>
+
+  <div class="div"></div>
+
+  <div class="sec-label" style="display:block;margin-bottom:.6rem">Final project meeting</div>
+  <div class="pick-q">Which date works? <span style="font-size:13px;font-weight:400;color:var(--muted)">(earlier = better)</span></div>
+  <p class="pick-hint" style="margin-top:3px">Select all that apply.</p>
+  <div class="chips" id="finalChips"></div>
+
+  <div class="sub-row">
+    <button class="btn-sub" onclick="submit()">Submit vote</button>
+    <button class="btn-res" id="rbtn" onclick="renderResults()">View results</button>
+    <span class="toast" id="toast">✓ Vote recorded!</span>
+  </div>
+
+  <div class="rpanel" id="rpanel">
+    <div class="rtitle">Results — <span id="rcount">0</span> vote(s)</div>
+    <div class="rgroup"><div class="rglabel">Mid-project review</div><div id="rmid"></div></div>
+    <div class="rgroup"><div class="rglabel">Weekly meeting</div><div id="rweek"></div></div>
+    <div class="rgroup"><div class="rglabel">Final project meeting</div><div id="rfinal"></div></div>
+    <div class="vtags" id="rtags"></div>
+  </div>
+</div>
+
+<script>
+const allVotes=[];
+const midVotes={};
+const weeklySelected={};
+const finalSelected={};
+
+const midDates=[
+  {key:'jun16',label:'Monday, 16 June'},
+  {key:'jun17',label:'Tuesday, 17 June'},
+  {key:'jun19',label:'Thursday, 19 June'}
+];
+
+const weeklyDates=[
+  {key:'w1tue',day:'Tuesday',label:'9 Jun'},
+  {key:'w1wed',day:'Wednesday',label:'10 Jun'},
+  {key:'w2tue',day:'Tuesday',label:'16 Jun'},
+  {key:'w2wed',day:'Wednesday',label:'17 Jun'},
+  {key:'w3tue',day:'Tuesday',label:'23 Jun'},
+  {key:'w3wed',day:'Wednesday',label:'24 Jun'},
+  {key:'w4tue',day:'Tuesday',label:'30 Jun'},
+  {key:'w4wed',day:'Wednesday',label:'1 Jul'},
+  {key:'w5tue',day:'Tuesday',label:'7 Jul'},
+  {key:'w5wed',day:'Wednesday',label:'8 Jul'},
+  {key:'w6tue',day:'Tuesday',label:'14 Jul'},
+  {key:'w6wed',day:'Wednesday',label:'15 Jul'},
+  {key:'w7tue',day:'Tuesday',label:'21 Jul'},
+  {key:'w7wed',day:'Wednesday',label:'22 Jul'},
+  {key:'w8tue',day:'Tuesday',label:'28 Jul'},
+  {key:'w8wed',day:'Wednesday',label:'29 Jul'}
+];
+
+const finalDates=[
+  {key:'jul6',label:'Sun 6 Jul'},
+  {key:'jul7',label:'Mon 7 Jul'},
+  {key:'jul8',label:'Tue 8 Jul'}
+];
+
+const midWrap=document.getElementById('midCards');
+midDates.forEach(d=>{
+  const el=document.createElement('div');
+  el.className='dcard';el.id='mc-'+d.key;
+  el.innerHTML=`<div class="dinfo"><div class="dname">${d.label}</div></div><div class="vbtns"><button class="vb yes" onclick="midVote('${d.key}','yes',this)" title="Works for me">✓</button><button class="vb iif" onclick="midVote('${d.key}','if',this)" title="If needed">~</button><button class="vb no" onclick="midVote('${d.key}','no',this)" title="Can't make it">✕</button></div>`;
+  midWrap.appendChild(el);
+});
+
+const wGrid=document.getElementById('weeklyGrid');
+weeklyDates.forEach(d=>{
+  const el=document.createElement('div');
+  el.className='week-chip';el.id='wc-'+d.key;
+  el.innerHTML=`<span class="wday">${d.day}</span>${d.label}`;
+  el.onclick=()=>toggleChip(el,d.key,weeklySelected);
+  wGrid.appendChild(el);
+});
+
+const fWrap=document.getElementById('finalChips');
+finalDates.forEach(d=>{
+  const el=document.createElement('div');
+  el.className='chip';el.textContent=d.label;
+  el.onclick=()=>toggleChip(el,d.key,finalSelected);
+  fWrap.appendChild(el);
+});
+
+function midVote(key,type,btn){
+  document.querySelectorAll('#mc-'+key+' .vb').forEach(b=>b.classList.remove('on'));
+  if(midVotes[key]===type){midVotes[key]=null;}
+  else{midVotes[key]=type;btn.classList.add('on');}
+}
+
+function toggleChip(el,key,store){
+  if(store[key]){delete store[key];el.classList.remove('on');}
+  else{store[key]=true;el.classList.add('on');}
+}
+
+function submit(){
+  const name=document.getElementById('nm').value.trim();
+  const errEl=document.getElementById('nerr');
+  if(!name){errEl.style.display='block';document.getElementById('nm').focus();return;}
+  errEl.style.display='none';
+  allVotes.push({name,mid:{...midVotes},weekly:Object.keys(weeklySelected),final:Object.keys(finalSelected)});
+  midDates.forEach(d=>{midVotes[d.key]=null;});
+  document.querySelectorAll('.vb').forEach(b=>b.classList.remove('on'));
+  Object.keys(weeklySelected).forEach(k=>{delete weeklySelected[k];const e=document.getElementById('wc-'+k);if(e)e.classList.remove('on');});
+  Object.keys(finalSelected).forEach(k=>{delete finalSelected[k];});
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  document.getElementById('nm').value='';
+  const toast=document.getElementById('toast');
+  toast.style.display='inline';
+  setTimeout(()=>toast.style.display='none',2800);
+  document.getElementById('rbtn').style.display='inline-block';
+  renderResults();
+}
+
+function renderResults(){
+  document.getElementById('rpanel').classList.add('show');
+  const tot=allVotes.length||1;
+  document.getElementById('rcount').textContent=allVotes.length;
+  let mh='';
+  midDates.forEach(d=>{
+    const yes=allVotes.filter(v=>v.mid[d.key]==='yes').length;
+    const ifn=allVotes.filter(v=>v.mid[d.key]==='if').length;
+    const pct=Math.round(yes/tot*100);
+    mh+=`<div class="rrow"><span class="rlabel">${d.label.split(', ')[1]}</span><div class="bwrap"><div class="bar bg" style="width:${pct}%"></div></div><span class="rcnt">${yes}✓ ${ifn}~</span></div>`;
+  });
+  document.getElementById('rmid').innerHTML=mh;
+  let wh='';
+  weeklyDates.forEach(d=>{
+    const cnt=allVotes.filter(v=>v.weekly.includes(d.key)).length;
+    const pct=Math.round(cnt/tot*100);
+    wh+=`<div class="rrow"><span class="rlabel">${d.day.slice(0,3)} ${d.label}</span><div class="bwrap"><div class="bar bb" style="width:${pct}%"></div></div><span class="rcnt">${cnt} avail</span></div>`;
+  });
+  document.getElementById('rweek').innerHTML=wh;
+  let fh='';
+  finalDates.forEach(d=>{
+    const cnt=allVotes.filter(v=>v.final.includes(d.key)).length;
+    const pct=Math.round(cnt/tot*100);
+    fh+=`<div class="rrow"><span class="rlabel">${d.label}</span><div class="bwrap"><div class="bar bb" style="width:${pct}%"></div></div><span class="rcnt">${cnt} avail</span></div>`;
+  });
+  document.getElementById('rfinal').innerHTML=fh;
+  document.getElementById('rtags').innerHTML=allVotes.map(v=>`<span class="vtag">${v.name}</span>`).join('');
+}
+</script>
+</body>
+</html>
